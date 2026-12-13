@@ -1,0 +1,16 @@
+{
+  "name": "range-counter-rl-environment",
+  "version": "0.1.0",
+  "description": "Range-sum service — reproducible RL environment for evaluating performance optimization by coding agents",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --import tsx --test tests/correctness.test.ts tests/performance.test.ts",
+    "test:fail-to-pass": "node --import tsx --test tests/performance.test.ts",
+    "test:pass-to-pass": "node --import tsx --test tests/correctness.test.ts"
+  },
+  "devDependencies": {
+    "tsx": "^4.16.2",
+    "typescript": "^5.5.3"
+  }
+}

@@ -1,0 +1,46 @@
+diff --git a/src/rangeCounter.ts b/src/rangeCounter.ts
+index ddfaa13..9e91947 100644
+--- a/src/rangeCounter.ts
++++ b/src/rangeCounter.ts
+@@ -1,7 +1,7 @@
+ import { CountingStore } from "./store";
+ 
+ export class RangeCounter {
+-  private store: CountingStore;
++  private tree: CountingStore;
+   private n: number;
+ 
+   constructor(size: number) {
+@@ -9,12 +9,14 @@ export class RangeCounter {
+       throw new Error("size must be a positive integer");
+     }
+     this.n = size;
+-    this.store = new CountingStore(size);
++    this.tree = new CountingStore(size + 1);
+   }
+ 
+   add(index: number, delta: number): void {
+     this.checkIndex(index);
+-    this.store.write(index, this.store.read(index) + delta);
++    for (let x = index + 1; x <= this.n; x += x & -x) {
++      this.tree.write(x, this.tree.read(x) + delta);
++    }
+   }
+ 
+   rangeSum(lo: number, hi: number): number {
+@@ -23,10 +25,13 @@ export class RangeCounter {
+     if (lo > hi) {
+       throw new Error("lo must not exceed hi");
+     }
++    return this.prefix(hi) - this.prefix(lo - 1);
++  }
+ 
++  private prefix(index: number): number {
+     let total = 0;
+-    for (let i = lo; i <= hi; i++) {
+-      total += this.store.read(i);
++    for (let x = index + 1; x > 0; x -= x & -x) {
++      total += this.tree.read(x);
+     }
+     return total;
+   }

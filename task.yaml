@@ -1,0 +1,17 @@
+id: rangecounter__linear-scan-to-fenwick
+language: typescript
+runtime: node20
+
+problem_statement: PROBLEM_STATEMENT.md
+reference_solution: solution/golden_patch.diff
+
+tests:
+  framework: node:test
+  fail_to_pass:
+    - tests/performance.test.ts
+  pass_to_pass:
+    - tests/correctness.test.ts
+
+reward:
+  type: sparse_binary
+  success: all fail_to_pass and pass_to_pass tests green

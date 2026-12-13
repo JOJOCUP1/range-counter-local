@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  environment-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Environment starts slow (fail_to_pass must fail)
+        run: |
+          if npm run --silent test:fail-to-pass; then
+            echo "::error::performance tests passed on the shipped code — the task is not actually slow"
+            exit 1
+          fi
+          echo "Confirmed: environment starts in a failing state."
+
+      - name: Correctness intact (pass_to_pass must pass)
+        run: npm run --silent test:pass-to-pass
+
+      - name: Apply reference solution
+        run: git apply solution/golden_patch.diff
+
+      - name: Golden solution passes the full suite
+        run: npm run --silent test
+
+      - name: Reward is 1.0 after the fix
+        run: node evaluate.mjs
